@@ -1290,6 +1290,22 @@
         margin-bottom: 0;
       }
     }
+
+    /* GAME PREVIEWS (Snake, Pong, Crossy Road) */
+    .game-preview {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 4px;
+      margin-bottom: 1.2rem;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+    }
+
+    /* collapsed preview height is set from the first row in JS */
+    .projects-preview {
+      max-height: 460px;
+    }
   </style>
 </head>
 
@@ -1573,19 +1589,19 @@
     <div class="projects-preview reveal" id="projects-list">
     <div class="projects-grid">
       <div class="project-card">
-        <div class="project-icon">🐍</div>
+        <canvas class="game-preview" data-game="snake" role="img" aria-label="Animated preview of the Snake game"></canvas>
         <div class="project-lang">Python · Turtle</div>
         <div class="project-title">Snake Game</div>
         <p class="project-desc">Classic Snake with score tracking, collision detection, and OOP architecture.</p>
       </div>
       <div class="project-card">
-        <div class="project-icon">🏓</div>
+        <canvas class="game-preview" data-game="pong" role="img" aria-label="Animated preview of the Pong game"></canvas>
         <div class="project-lang">Python · Turtle</div>
         <div class="project-title">Pong Game</div>
         <p class="project-desc">Two-player Pong with accelerating ball physics and a live scoreboard.</p>
       </div>
       <div class="project-card">
-        <div class="project-icon">🚗</div>
+        <canvas class="game-preview" data-game="crossing" role="img" aria-label="Animated preview of the turtle crossing game"></canvas>
         <div class="project-lang">Python · Turtle</div>
         <div class="project-title">Crossy Road Game</div>
         <p class="project-desc">Navigate a turtle through colour-coded traffic with randomly spawning cars.</p>
@@ -1770,6 +1786,16 @@
     });
 
     // Projects: preview + expand
+    function collapsedHeight() {
+      const first = projList.querySelector('.project-card');
+      return first ? first.offsetHeight + 70 : 300;
+    }
+    function fitPreview() {
+      if (!projList.classList.contains('open')) projList.style.maxHeight = collapsedHeight() + 'px';
+      else projList.style.maxHeight = projList.scrollHeight + 'px';
+    }
+    addEventListener('resize', fitPreview);
+    addEventListener('load', fitPreview);
     const projList = document.getElementById('projects-list');
     const projToggle = document.getElementById('projects-toggle');
     projToggle.addEventListener('click', () => {
@@ -1778,10 +1804,12 @@
       projToggle.classList.toggle('open', open);
       projToggle.setAttribute('aria-expanded', open);
       projToggle.querySelector('.toggle-text').textContent = open ? 'Show fewer' : 'Show all 12 projects';
-      projList.style.maxHeight = open ? projList.scrollHeight + 'px' : '';
+      projList.style.maxHeight = open ? projList.scrollHeight + 'px' : collapsedHeight() + 'px';
       if (open) projList.querySelectorAll('.project-card').forEach(c => c.classList.add('visible'));
       else projList.closest('section').scrollIntoView({ behavior: 'smooth' });
     });
+
+    fitPreview();
 
     // Certificates: arrows on desktop, swipe on touch
     const certRow = document.getElementById('cert-row');
@@ -1803,6 +1831,220 @@
     addEventListener('load', updateArrows);
     setTimeout(updateArrows, 1500); // Credly badges load late and change the width
     updateArrows();
+
+    // ---------- Game previews: small re-creations of my Python Turtle games ----------
+    (() => {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const W = 600, H = 450; // world size, drawn as 4:3 like the cards
+
+      // Python turtle's built-in "turtle" shape, pointing up
+      const TURTLE = [[0, 16], [-2, 14], [-1, 10], [-4, 7], [-7, 9], [-9, 8], [-6, 5], [-7, 1], [-5, -3], [-8, -6],
+      [-6, -8], [-4, -5], [0, -7], [4, -5], [6, -8], [8, -6], [5, -3], [7, 1], [6, 5], [9, 8], [7, 9], [4, 7], [1, 10], [2, 14]];
+
+      function setup(canvas) {
+        const ctx = canvas.getContext('2d');
+        const resize = () => {
+          const r = canvas.getBoundingClientRect();
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(r.width * dpr));
+          canvas.height = Math.max(1, Math.round(r.height * dpr));
+          ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        };
+        resize();
+        new ResizeObserver(resize).observe(canvas);
+        return ctx;
+      }
+
+      function text(ctx, str, x, y, size) {
+        ctx.fillStyle = '#fff';
+        ctx.font = `${size}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(str, x, y);
+      }
+
+      // ----- SNAKE: white squares, red apple, "score: N" -----
+      function snake() {
+        const C = 20, COLS = W / C, ROWS = H / C;
+        let body, dir, food, score, over;
+        const key = (x, y) => x + ',' + y;
+        function reset() {
+          body = [{ x: 14, y: 11 }, { x: 13, y: 11 }, { x: 12, y: 11 }];
+          dir = { x: 1, y: 0 }; score = 0; over = 0; placeFood();
+        }
+        function placeFood() {
+          const taken = new Set(body.map(b => key(b.x, b.y)));
+          do { food = { x: 1 + Math.floor(Math.random() * (COLS - 2)), y: 3 + Math.floor(Math.random() * (ROWS - 4)) }; }
+          while (taken.has(key(food.x, food.y)));
+        }
+        const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+        const inside = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
+        // breadth-first search from head to apple, avoiding the body
+        function nextDir() {
+          const blocked = new Set(body.slice(0, -1).map(b => key(b.x, b.y)));
+          const h = body[0], seen = new Set([key(h.x, h.y)]), q = [];
+          for (const d of dirs) {
+            const x = h.x + d.x, y = h.y + d.y;
+            if (inside(x, y) && !blocked.has(key(x, y)) && !(d.x === -dir.x && d.y === -dir.y)) { q.push({ x, y, first: d }); seen.add(key(x, y)); }
+          }
+          while (q.length) {
+            const n = q.shift();
+            if (n.x === food.x && n.y === food.y) return n.first;
+            for (const d of dirs) {
+              const x = n.x + d.x, y = n.y + d.y, k = key(x, y);
+              if (inside(x, y) && !blocked.has(k) && !seen.has(k)) { seen.add(k); q.push({ x, y, first: n.first }); }
+            }
+          }
+          // no path: any safe move, otherwise keep going (and crash)
+          return dirs.find(d => !(d.x === -dir.x && d.y === -dir.y) && inside(h.x + d.x, h.y + d.y) &&
+            !blocked.has(key(h.x + d.x, h.y + d.y))) || dir;
+        }
+        reset();
+        return {
+          step: 110,
+          tick() {
+            if (over) { if (++over > 14) reset(); return; }
+            dir = nextDir();
+            const h = { x: body[0].x + dir.x, y: body[0].y + dir.y };
+            if (!inside(h.x, h.y) || body.some(b => b.x === h.x && b.y === h.y)) { over = 1; return; }
+            body.unshift(h);
+            if (h.x === food.x && h.y === food.y) { score++; placeFood(); if (body.length > 45) over = 1; }
+            else body.pop();
+          },
+          draw(ctx) {
+            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = 'red';
+            ctx.beginPath(); ctx.arc(food.x * C + C / 2, food.y * C + C / 2, C / 2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff';
+            for (const b of body) ctx.fillRect(b.x * C + 0.5, b.y * C + 0.5, C - 1, C - 1);
+            text(ctx, `score: ${score}`, W / 2, 12, 24);
+            if (over) text(ctx, 'GAME OVER', W / 2, H / 2 - 12, 24);
+          }
+        };
+      }
+
+      // ----- PONG: two white paddles, white ball, big scores -----
+      function pong() {
+        const PW = 14, PH = 70, R = 8;
+        const L = { x: 40, y: H / 2 }, Rt = { x: W - 40, y: H / 2 };
+        let ball, vx, vy, ls = 0, rs = 0, pause = 0;
+        function serve(dirX) {
+          ball = { x: W / 2, y: H / 2 };
+          vx = 5 * dirX; vy = (Math.random() * 2 - 1) * 4 || 3;
+          // each rally one paddle is a little lazy, so points get scored
+          L.miss = Math.random() < 0.35; Rt.miss = !L.miss && Math.random() < 0.35;
+          pause = 20;
+        }
+        function follow(p, towards) {
+          const target = towards ? ball.y + (p.miss ? 90 : 0) : H / 2;
+          const speed = p.miss ? 2.4 : 5;
+          p.y += Math.max(-speed, Math.min(speed, target - p.y));
+          p.y = Math.max(PH / 2, Math.min(H - PH / 2, p.y));
+        }
+        serve(1);
+        return {
+          step: 16,
+          tick() {
+            if (pause) { pause--; return; }
+            follow(L, vx < 0); follow(Rt, vx > 0);
+            ball.x += vx; ball.y += vy;
+            if (ball.y < R || ball.y > H - R) { vy *= -1; ball.y = Math.max(R, Math.min(H - R, ball.y)); }
+            for (const [p, side] of [[L, -1], [Rt, 1]]) {
+              const edge = p.x - side * PW / 2;
+              if (Math.sign(vx) === side && Math.abs(ball.x - edge) < Math.abs(vx) + R && Math.abs(ball.y - p.y) < PH / 2 + R) {
+                vx = -vx * 1.06; vy += (ball.y - p.y) * 0.08;
+                vx = Math.max(-11, Math.min(11, vx));
+              }
+            }
+            if (ball.x < -20) { rs++; serve(1); }
+            if (ball.x > W + 20) { ls++; serve(-1); }
+            if (ls + rs > 9) { ls = rs = 0; }
+          },
+          draw(ctx) {
+            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+            text(ctx, String(ls), W / 2 - 70, 18, 56);
+            text(ctx, String(rs), W / 2 + 70, 18, 56);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(L.x - PW / 2, L.y - PH / 2, PW, PH);
+            ctx.fillRect(Rt.x - PW / 2, Rt.y - PH / 2, PW, PH);
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, R, 0, Math.PI * 2); ctx.fill();
+          }
+        };
+      }
+
+      // ----- TURTLE CROSSING: green turtle, coloured cars both ways, "Level" -----
+      function crossing() {
+        const colors = ['red', 'blue', 'green', 'orange', 'purple', 'gold', 'cyan', 'hotpink'];
+        const CW = 54, CH = 18;
+        const lanes = [];
+        for (let i = 0; i < 8; i++) {
+          const y = 95 + i * 38, dirX = i % 2 ? -1 : 1, speed = 1.6 + Math.random() * 1.8;
+          for (let c = 0; c < 2; c++) {
+            lanes.push({ y, dirX, speed, x: Math.random() * W + c * W / 2, color: colors[Math.floor(Math.random() * colors.length)] });
+          }
+        }
+        let t, level, hit;
+        const resetTurtle = () => { t = { x: W / 2 + (Math.random() * 120 - 60), y: H - 26 }; hit = 0; };
+        level = 1; resetTurtle();
+        const carsNear = (y, x, ahead) => lanes.some(c => Math.abs(c.y - y) < 20 &&
+          ((c.dirX > 0 && x - c.x > -CW / 2 - 14 && x - c.x < ahead) || (c.dirX < 0 && c.x - x > -CW / 2 - 14 && c.x - x < ahead)));
+        let stepCount = 0;
+        return {
+          step: 30,
+          tick() {
+            for (const c of lanes) {
+              c.x += c.dirX * c.speed * (1 + (level - 1) * 0.15);
+              if (c.x > W + 60) c.x = -60; if (c.x < -60) c.x = W + 60;
+            }
+            if (hit) { if (++hit > 30) resetTurtle(); return; }
+            if (++stepCount % 4 === 0) {
+              const nextY = t.y - 10;
+              // wait at the kerb if a car is coming in the next lane
+              if (!carsNear(nextY, t.x, 120)) t.y = nextY;
+            }
+            if (lanes.some(c => Math.abs(c.x - t.x) < CW / 2 + 6 && Math.abs(c.y - t.y) < CH / 2 + 8)) hit = 1;
+            if (t.y < 64) { level = level % 9 + 1; resetTurtle(); }
+          },
+          draw(ctx) {
+            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+            text(ctx, `Level ${level}`, W / 2, 14, 26);
+            for (const c of lanes) { ctx.fillStyle = c.color; ctx.fillRect(c.x - CW / 2, c.y - CH / 2, CW, CH); }
+            ctx.save();
+            ctx.translate(t.x, t.y); ctx.scale(1.3, -1.3);
+            ctx.fillStyle = hit ? '#ff5a5a' : 'green';
+            ctx.strokeStyle = hit ? '#ff5a5a' : 'green';
+            ctx.beginPath(); TURTLE.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+            if (hit) text(ctx, 'You have collided', W / 2, H / 2 - 14, 26);
+          }
+        };
+      }
+
+      const makers = { snake, pong, crossing };
+      document.querySelectorAll('canvas.game-preview').forEach(canvas => {
+        const ctx = setup(canvas);
+        const game = makers[canvas.dataset.game]();
+        let running = false, last = 0, acc = 0;
+        // fast-forward a little so the first frame is mid-game, not a blank start
+        for (let i = 0; i < 40; i++) game.tick();
+        game.draw(ctx);
+        if (reduceMotion) return;
+        function frame(now) {
+          if (!running) return;
+          acc += Math.min(now - (last || now), 250); last = now;
+          while (acc >= game.step) { game.tick(); acc -= game.step; }
+          game.draw(ctx);
+          requestAnimationFrame(frame);
+        }
+        // only animate while the canvas is on screen
+        new IntersectionObserver(([e]) => {
+          const show = e.isIntersecting && !document.hidden;
+          if (show && !running) { running = true; last = 0; requestAnimationFrame(frame); }
+          if (!show) running = false;
+        }).observe(canvas);
+      });
+    })();
 
     // Nav active state on scroll
     const sections = document.querySelectorAll('section[id]');
