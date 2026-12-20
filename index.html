@@ -116,6 +116,18 @@
       padding: 6rem 4rem 6rem 6rem;
     }
 
+    .hero-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px var(--light-line), 0 6px 18px rgba(26, 26, 24, 0.12);
+      margin-bottom: 1.6rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.1s;
+    }
+
     .hero-eyebrow {
       font-size: 0.72rem;
       font-weight: 500;
@@ -308,6 +320,22 @@
       font-size: 0.88rem;
       color: var(--soft);
       font-weight: 300;
+    }
+
+    .cv-entry-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .company-logo {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 auto;
+      border-radius: 4px;
+      border: 1px solid var(--light-line);
+      background: #fff;
+      object-fit: contain;
     }
 
     .cv-entry-desc {
@@ -763,6 +791,26 @@
       justify-content: center;
     }
 
+    .cert-image-link {
+      display: block;
+      width: 260px;
+      border: 1px solid var(--light-line);
+      border-radius: 2px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cert-image-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(26, 26, 24, 0.1);
+    }
+
+    .cert-image-link img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
     .cert-name {
       font-size: 0.75rem;
       font-weight: 500;
@@ -949,6 +997,7 @@
   <!-- HERO -->
   <section class="hero" style="padding:0; border:none;">
     <div class="hero-text">
+      <img src="images/profile.jpg" class="hero-avatar" width="96" height="96" alt="Chraeten Lategan" />
       <p class="hero-eyebrow">BSc Computing · Belgium Campus · 2025</p>
       <h1 class="hero-name">Chraeten<br /><em>Lategan</em></h1>
       <p class="hero-bio">Aspiring computer scientist from South Africa — curious, driven, and always experimenting.
@@ -983,7 +1032,7 @@
         <p>My coding journey began with Python and Delphi in high school, where I built an interest in automation and
           practical software. I've since picked up C# and I'm currently expanding into web development and data science,
           always looking for the next thing to learn.</p>
-        <p>In June 2026 I joined VDM Auditors in Standerton as IT Innovation &amp; Automation — where I build systems
+        <p>In May 2026 I joined VDM Audit in Standerton as IT Innovation &amp; Automation — where I build systems
           that automate repetitive work and save auditors valuable time.</p>
         <p>Outside of code, I'm constantly trying new things — whether that's training at the CrossFit box, pushing
           myself on a long run, or picking up a skateboard. Life's too short not to experiment.</p>
@@ -1019,16 +1068,22 @@
       <div class="cv-col reveal">
         <h3>Experience</h3>
         <div class="cv-entry">
-          <div class="cv-entry-year">June 2026 – Present</div>
-          <div class="cv-entry-title">IT Innovation &amp; Automation</div>
-          <div class="cv-entry-sub">VDM Auditors · Standerton</div>
+          <div class="cv-entry-head">
+            <img src="images/vdm-audit-logo.jpg" class="company-logo" width="64" height="64" loading="lazy"
+              alt="VDM Audit logo" />
+            <div>
+              <div class="cv-entry-year">May 2026 – Present</div>
+              <div class="cv-entry-title">IT Innovation &amp; Automation</div>
+              <div class="cv-entry-sub">VDM Audit · Standerton</div>
+            </div>
+          </div>
           <div class="cv-entry-desc">I build systems that automate repetitive tasks, helping auditors work faster
             and saving them valuable time.</div>
           <div class="embed-card">
             <iframe src="https://www.linkedin.com/embed/feed/update/urn:li:share:7495180356703309824" height="691"
               width="504" frameborder="0" allowfullscreen="" title="Embedded post" loading="lazy"></iframe>
           </div>
-          <p class="embed-note">LinkedIn post about my work at VDM Auditors</p>
+          <p class="embed-note">LinkedIn post about my work at VDM Audit</p>
         </div>
       </div>
 
@@ -1150,7 +1205,7 @@
   <section id="certifications">
     <div class="reveal">
       <p class="section-label">Continued learning</p>
-      <h2 class="section-title">O'Reilly Certifications</h2>
+      <h2 class="section-title">Certifications</h2>
     </div>
     <div class="cert-grid reveal">
       <div class="cert-card">
@@ -1179,6 +1234,27 @@
         </div>
         <div class="cert-name">Git</div>
         <div class="cert-issuer">O'Reilly · verified on Credly</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-badge">
+          <div data-iframe-width="150" data-iframe-height="270"
+            data-share-badge-id="b0ae91da-e402-471b-ae55-3c1f8562692c"
+            data-share-badge-host="https://www.credly.com"></div>
+        </div>
+        <div class="cert-name">Networking Basics</div>
+        <div class="cert-issuer">Cisco · verified on Credly</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-badge">
+          <a href="https://coddy.tech/certifications/RjVM4N-excel-exc2_3" target="_blank" rel="noopener"
+            class="cert-image-link">
+            <img src="images/coddy-excel-cert.png" width="1200" height="630" loading="lazy"
+              alt="Coddy certificate: Excel Formulas and Data Analysis" />
+          </a>
+        </div>
+        <div class="cert-name">Excel Formulas &amp; Data Analysis</div>
+        <div class="cert-issuer">Coddy · <a href="https://coddy.tech/certifications/RjVM4N-excel-exc2_3"
+            target="_blank" rel="noopener" style="color:var(--accent); text-decoration:none;">verify ↗</a></div>
       </div>
     </div>
     <script type="text/javascript" async src="//cdn.credly.com/assets/utilities/embed.js"></script>
